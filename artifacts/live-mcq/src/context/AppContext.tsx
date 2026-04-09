@@ -12,6 +12,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lastResultTime, setLastResultTime] = useState<Date | null>(null);
   const [latestAnswer, setLatestAnswer] = useState<AnswerResult | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("offline");
+  const [captureIntervalSec, setCaptureIntervalSec] = useState(30);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
 
@@ -46,6 +47,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setLatestAnswer,
         socketStatus,
         setSocketStatus,
+        captureIntervalSec,
+        setCaptureIntervalSec,
         logs,
         addLog,
         clearLogs,

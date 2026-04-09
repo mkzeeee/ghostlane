@@ -46,6 +46,9 @@ export interface AppState {
   socketStatus: SocketStatus;
   setSocketStatus: (status: SocketStatus) => void;
 
+  captureIntervalSec: number;
+  setCaptureIntervalSec: (sec: number) => void;
+
   logs: LogEntry[];
   addLog: (message: string, type?: LogEntry["type"]) => void;
   clearLogs: () => void;

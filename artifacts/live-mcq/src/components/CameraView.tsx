@@ -1,8 +1,10 @@
 import { useRef, useEffect, useCallback } from "react";
-import { Play, Square, Video, Loader2 } from "lucide-react";
+import { Play, Square, Video, Loader2, Timer } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { StatusBadge } from "./StatusBadge";
 import { enableCamera, startCaptureLoop, stopCaptureLoop } from "../services/cameraController";
+
+const INTERVAL_OPTIONS = [10, 15, 20, 30, 45, 60, 90, 120];
 
 export function CameraView() {
   const app = useApp();
@@ -32,16 +34,20 @@ export function CameraView() {
 
     app.setIsRunning(true);
     app.setCameraStatus("running");
-    app.addLog("Session started — capturing every 60 seconds", "info");
+    app.addLog(`Session started — capturing every ${app.captureIntervalSec}s`, "info");
 
-    startCaptureLoop(videoRef.current, {
-      setLastCaptureTime: app.setLastCaptureTime,
-      setLastResultTime: app.setLastResultTime,
-      setLatestAnswer: app.setLatestAnswer,
-      setIsProcessing: app.setIsProcessing,
-      addLog: app.addLog,
-      setCameraStatus: app.setCameraStatus,
-    });
+    startCaptureLoop(
+      videoRef.current,
+      {
+        setLastCaptureTime: app.setLastCaptureTime,
+        setLastResultTime: app.setLastResultTime,
+        setLatestAnswer: app.setLatestAnswer,
+        setIsProcessing: app.setIsProcessing,
+        addLog: app.addLog,
+        setCameraStatus: app.setCameraStatus,
+      },
+      app.captureIntervalSec * 1000
+    );
   }, [app]);
 
   const handleStop = useCallback(() => {
@@ -52,6 +58,25 @@ export function CameraView() {
     app.addLog("Session stopped", "info");
   }, [app]);
 
+  const handleIntervalChange = useCallback((sec: number) => {
+    app.setCaptureIntervalSec(sec);
+    if (app.isRunning && videoRef.current) {
+      app.addLog(`Interval changed to ${sec}s — restarting loop`, "info");
+      startCaptureLoop(
+        videoRef.current,
+        {
+          setLastCaptureTime: app.setLastCaptureTime,
+          setLastResultTime: app.setLastResultTime,
+          setLatestAnswer: app.setLatestAnswer,
+          setIsProcessing: app.setIsProcessing,
+          addLog: app.addLog,
+          setCameraStatus: app.setCameraStatus,
+        },
+        sec * 1000
+      );
+    }
+  }, [app]);
+
   useEffect(() => {
     const video = videoRef.current;
     if (video && app.cameraStream) {
@@ -59,12 +84,6 @@ export function CameraView() {
       video.play().catch(() => {});
     }
   }, [app.cameraStream]);
-
-  useEffect(() => {
-    return () => {
-      if (!app.isRunning) return;
-    };
-  }, [app.isRunning]);
 
   const logColors: Record<string, string> = {
     info: "text-gray-600",
@@ -80,7 +99,10 @@ export function CameraView() {
         <StatusBadge status={app.cameraStatus} />
       </div>
 
-      <div className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center" style={{ height: "300px" }}>
+      <div
+        className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center"
+        style={{ height: "300px" }}
+      >
         <video
           ref={videoRef}
           autoPlay
@@ -130,18 +152,36 @@ export function CameraView() {
         )}
       </div>
 
-      <div className="mx-4 mt-3 p-3 bg-gray-50 rounded-xl text-xs text-gray-500 space-y-1">
-        <div className="flex justify-between">
-          <span>Capture interval</span>
-          <span className="font-medium text-gray-700">Every 60 seconds</span>
+      <div className="mx-4 mt-3 p-3 bg-gray-50 rounded-xl space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-gray-500 flex items-center gap-1.5">
+            <Timer size={13} className="text-indigo-400" />
+            Capture every
+          </span>
+          <div className="flex gap-1 flex-wrap justify-end">
+            {INTERVAL_OPTIONS.map((sec) => (
+              <button
+                key={sec}
+                onClick={() => handleIntervalChange(sec)}
+                className={`px-2 py-0.5 rounded-lg text-xs font-medium transition-colors ${
+                  app.captureIntervalSec === sec
+                    ? "bg-indigo-600 text-white"
+                    : "bg-white border border-gray-200 text-gray-600 active:bg-gray-100"
+                }`}
+              >
+                {sec}s
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex justify-between">
+
+        <div className="flex justify-between text-xs text-gray-500">
           <span>Last capture</span>
           <span className="font-medium text-gray-700">
             {app.lastCaptureTime ? app.lastCaptureTime.toLocaleTimeString() : "—"}
           </span>
         </div>
-        <div className="flex justify-between">
+        <div className="flex justify-between text-xs text-gray-500">
           <span>Last result</span>
           <span className="font-medium text-gray-700">
             {app.lastResultTime ? app.lastResultTime.toLocaleTimeString() : "—"}

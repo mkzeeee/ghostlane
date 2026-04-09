@@ -72,7 +72,7 @@ async function captureAndSend(
 export function startCaptureLoop(
   videoEl: HTMLVideoElement,
   state: Pick<AppState, "setLastCaptureTime" | "setLastResultTime" | "setLatestAnswer" | "setIsProcessing" | "addLog" | "setCameraStatus">,
-  intervalMs = 60000
+  intervalMs = 30000
 ): void {
   stopCaptureLoop();
 
