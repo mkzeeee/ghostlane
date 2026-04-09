@@ -10,7 +10,7 @@ from openai import OpenAI
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 
-def answer_mcq_from_image(image_path: str, model: str = "gpt-4o") -> dict:
+def answer_mcq_from_image(image_path: str, model: str = "gpt-5.3") -> dict:
     """
     Takes an image of a multiple-choice question and returns:
     - extracted question text
@@ -66,10 +66,7 @@ Important:
                     {"type": "text", "text": prompt},
                     {
                         "type": "image_url",
-                        "image_url": {
-                            "url": data_url,
-                            "detail": "high"
-                        },
+                        "image_url": {"url": data_url, "detail": "high"},
                     },
                 ],
             }
@@ -82,7 +79,9 @@ Important:
     try:
         result = json.loads(text)
     except json.JSONDecodeError as e:
-        raise ValueError(f"Model did not return valid JSON.\nRaw output:\n{text}") from e
+        raise ValueError(
+            f"Model did not return valid JSON.\nRaw output:\n{text}"
+        ) from e
 
     choices = result.get("choices", [])
     correct_answer = result.get("correct_answer", "")
