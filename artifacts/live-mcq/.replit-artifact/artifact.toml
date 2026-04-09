@@ -1,0 +1,42 @@
+kind = "web"
+previewPath = "/"
+title = "Live MCQ Answer"
+version = "1.0.0"
+id = "artifacts/live-mcq"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18592
+
+[services.development]
+run = "pnpm --filter @workspace/live-mcq run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/live-mcq", "run", "build" ]
+publicDir = "artifacts/live-mcq/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18592"
+BASE_PATH = "/"
+
+[[services]]
+name = "flask-backend"
+paths = [ "/flask" ]
+localPort = 5001
+
+[services.development]
+run = "cd /home/runner/workspace/artifacts/live-mcq/backend && python app.py"
+
+[services.env]
+FLASK_PORT = "5001"

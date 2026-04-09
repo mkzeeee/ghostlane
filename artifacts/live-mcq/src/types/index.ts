@@ -1,0 +1,55 @@
+export interface AnswerResult {
+  question: string;
+  question_preview: string;
+  choices: string[];
+  correct_answer: string;
+  answer_letter: string;
+  explanation: string;
+  processed_at: string;
+}
+
+export type TabName = "camera" | "answer";
+
+export type CameraStatus = "idle" | "running" | "camera-off" | "error";
+
+export type SocketStatus = "live" | "reconnecting" | "offline";
+
+export interface LogEntry {
+  id: string;
+  message: string;
+  type: "info" | "success" | "error" | "warn";
+  timestamp: string;
+}
+
+export interface AppState {
+  activeTab: TabName;
+  setActiveTab: (tab: TabName) => void;
+
+  cameraStatus: CameraStatus;
+  setCameraStatus: (status: CameraStatus) => void;
+
+  isRunning: boolean;
+  setIsRunning: (running: boolean) => void;
+
+  isProcessing: boolean;
+  setIsProcessing: (processing: boolean) => void;
+
+  lastCaptureTime: Date | null;
+  setLastCaptureTime: (time: Date | null) => void;
+
+  lastResultTime: Date | null;
+  setLastResultTime: (time: Date | null) => void;
+
+  latestAnswer: AnswerResult | null;
+  setLatestAnswer: (answer: AnswerResult | null) => void;
+
+  socketStatus: SocketStatus;
+  setSocketStatus: (status: SocketStatus) => void;
+
+  logs: LogEntry[];
+  addLog: (message: string, type?: LogEntry["type"]) => void;
+  clearLogs: () => void;
+
+  cameraStream: MediaStream | null;
+  setCameraStream: (stream: MediaStream | null) => void;
+}

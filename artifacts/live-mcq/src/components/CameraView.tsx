@@ -1,0 +1,183 @@
+import { useRef, useEffect, useCallback } from "react";
+import { Play, Square, Video, Loader2 } from "lucide-react";
+import { useApp } from "../context/AppContext";
+import { StatusBadge } from "./StatusBadge";
+import { enableCamera, startCaptureLoop, stopCaptureLoop } from "../services/cameraController";
+
+export function CameraView() {
+  const app = useApp();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const handleEnableCamera = useCallback(async () => {
+    if (!videoRef.current) return;
+    await enableCamera(videoRef.current, {
+      setCameraStatus: app.setCameraStatus,
+      setCameraStream: app.setCameraStream,
+      addLog: app.addLog,
+    });
+  }, [app.setCameraStatus, app.setCameraStream, app.addLog]);
+
+  const handleStart = useCallback(async () => {
+    if (app.isRunning) return;
+    if (!videoRef.current) return;
+
+    if (!app.cameraStream) {
+      const ok = await enableCamera(videoRef.current, {
+        setCameraStatus: app.setCameraStatus,
+        setCameraStream: app.setCameraStream,
+        addLog: app.addLog,
+      });
+      if (!ok) return;
+    }
+
+    app.setIsRunning(true);
+    app.setCameraStatus("running");
+    app.addLog("Session started — capturing every 60 seconds", "info");
+
+    startCaptureLoop(videoRef.current, {
+      setLastCaptureTime: app.setLastCaptureTime,
+      setLastResultTime: app.setLastResultTime,
+      setLatestAnswer: app.setLatestAnswer,
+      setIsProcessing: app.setIsProcessing,
+      addLog: app.addLog,
+      setCameraStatus: app.setCameraStatus,
+    });
+  }, [app]);
+
+  const handleStop = useCallback(() => {
+    stopCaptureLoop();
+    app.setIsRunning(false);
+    app.setIsProcessing(false);
+    app.setCameraStatus(app.cameraStream ? "idle" : "camera-off");
+    app.addLog("Session stopped", "info");
+  }, [app]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video && app.cameraStream) {
+      video.srcObject = app.cameraStream;
+      video.play().catch(() => {});
+    }
+  }, [app.cameraStream]);
+
+  useEffect(() => {
+    return () => {
+      if (!app.isRunning) return;
+    };
+  }, [app.isRunning]);
+
+  const logColors: Record<string, string> = {
+    info: "text-gray-600",
+    success: "text-green-600",
+    error: "text-red-500",
+    warn: "text-yellow-600",
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="p-4 pb-2 flex items-center justify-between">
+        <h1 className="text-lg font-bold text-gray-900">Camera</h1>
+        <StatusBadge status={app.cameraStatus} />
+      </div>
+
+      <div className="mx-4 rounded-xl overflow-hidden bg-gray-900 aspect-video relative flex items-center justify-center">
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="w-full h-full object-cover"
+        />
+        {!app.cameraStream && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3">
+            <Video size={40} className="text-gray-400" />
+            <p className="text-sm text-gray-400">Camera not enabled</p>
+          </div>
+        )}
+        {app.isProcessing && (
+          <div className="absolute top-2 right-2 bg-black/60 rounded-full p-1.5">
+            <Loader2 size={16} className="text-white animate-spin" />
+          </div>
+        )}
+      </div>
+
+      <div className="px-4 pt-3 flex gap-3">
+        {!app.cameraStream && (
+          <button
+            onClick={handleEnableCamera}
+            className="flex-1 flex items-center justify-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl py-3 font-medium text-sm active:bg-indigo-100 transition-colors"
+          >
+            <Video size={18} />
+            Enable Camera
+          </button>
+        )}
+        {!app.isRunning ? (
+          <button
+            onClick={handleStart}
+            className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white rounded-xl py-3 font-semibold text-sm active:bg-indigo-700 transition-colors shadow-sm"
+          >
+            <Play size={18} />
+            Start
+          </button>
+        ) : (
+          <button
+            onClick={handleStop}
+            className="flex-1 flex items-center justify-center gap-2 bg-red-500 text-white rounded-xl py-3 font-semibold text-sm active:bg-red-600 transition-colors shadow-sm"
+          >
+            <Square size={18} />
+            Stop
+          </button>
+        )}
+      </div>
+
+      <div className="mx-4 mt-3 p-3 bg-gray-50 rounded-xl text-xs text-gray-500 space-y-1">
+        <div className="flex justify-between">
+          <span>Capture interval</span>
+          <span className="font-medium text-gray-700">Every 60 seconds</span>
+        </div>
+        <div className="flex justify-between">
+          <span>Last capture</span>
+          <span className="font-medium text-gray-700">
+            {app.lastCaptureTime ? app.lastCaptureTime.toLocaleTimeString() : "—"}
+          </span>
+        </div>
+        <div className="flex justify-between">
+          <span>Last result</span>
+          <span className="font-medium text-gray-700">
+            {app.lastResultTime ? app.lastResultTime.toLocaleTimeString() : "—"}
+          </span>
+        </div>
+      </div>
+
+      <p className="mx-4 mt-2 text-xs text-gray-400 text-center">
+        Keep your phone steady and pointed at the question screen
+      </p>
+
+      {app.latestAnswer && (
+        <div className="mx-4 mt-2 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
+          <p className="text-xs text-indigo-500 font-medium mb-1">Latest Answer</p>
+          <div className="flex items-center gap-2">
+            <span className="text-2xl font-black text-indigo-700">{app.latestAnswer.answer_letter}</span>
+            <span className="text-xs text-indigo-600 line-clamp-2">{app.latestAnswer.question_preview}</span>
+          </div>
+        </div>
+      )}
+
+      <div className="mx-4 mt-3 flex-1 min-h-0">
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">Event Log</p>
+        <div className="bg-gray-50 rounded-xl overflow-y-auto max-h-36 p-2 space-y-1">
+          {app.logs.length === 0 ? (
+            <p className="text-xs text-gray-400 text-center py-2">No events yet</p>
+          ) : (
+            app.logs.map((log) => (
+              <div key={log.id} className="flex items-start gap-2 text-xs">
+                <span className="text-gray-400 shrink-0 pt-px">{log.timestamp}</span>
+                <span className={logColors[log.type] ?? "text-gray-600"}>{log.message}</span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
