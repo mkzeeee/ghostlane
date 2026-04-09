@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from "react";
-import { Play, Square, Video, Loader2, Timer } from "lucide-react";
+import { Play, Square, Video, Loader2, Timer, BookOpen } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { StatusBadge } from "./StatusBadge";
 import { enableCamera, startCaptureLoop, stopCaptureLoop } from "../services/cameraController";
@@ -34,7 +34,7 @@ export function CameraView() {
 
     app.setIsRunning(true);
     app.setCameraStatus("running");
-    app.addLog(`Session started — capturing every ${app.captureIntervalSec}s`, "info");
+    app.addLog(`Session started — capturing every ${app.captureIntervalSec}s (${app.knowledgeSource})`, "info");
 
     startCaptureLoop(
       videoRef.current,
@@ -46,7 +46,8 @@ export function CameraView() {
         addLog: app.addLog,
         setCameraStatus: app.setCameraStatus,
       },
-      app.captureIntervalSec * 1000
+      app.captureIntervalSec * 1000,
+      app.knowledgeSource
     );
   }, [app]);
 
@@ -72,7 +73,8 @@ export function CameraView() {
           addLog: app.addLog,
           setCameraStatus: app.setCameraStatus,
         },
-        sec * 1000
+        sec * 1000,
+        app.knowledgeSource
       );
     }
   }, [app]);
@@ -153,6 +155,17 @@ export function CameraView() {
       </div>
 
       <div className="mx-4 mt-3 p-3 bg-gray-50 rounded-xl space-y-2.5">
+        <div className="flex items-center gap-2">
+          <BookOpen size={13} className="text-indigo-400 shrink-0" />
+          <input
+            type="text"
+            value={app.knowledgeSource}
+            onChange={(e) => app.setKnowledgeSource(e.target.value)}
+            placeholder="e.g. BABOK Guide, PMBOK, PMP..."
+            className="flex-1 text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+          />
+        </div>
+
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500 flex items-center gap-1.5">
             <Timer size={13} className="text-indigo-400" />

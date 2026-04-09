@@ -49,6 +49,9 @@ export interface AppState {
   captureIntervalSec: number;
   setCaptureIntervalSec: (sec: number) => void;
 
+  knowledgeSource: string;
+  setKnowledgeSource: (source: string) => void;
+
   logs: LogEntry[];
   addLog: (message: string, type?: LogEntry["type"]) => void;
   clearLogs: () => void;

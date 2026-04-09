@@ -9,7 +9,8 @@ function getApiUrl(path: string): string {
 
 async function captureAndSend(
   videoEl: HTMLVideoElement,
-  state: Pick<AppState, "setLastCaptureTime" | "setLastResultTime" | "setLatestAnswer" | "setIsProcessing" | "addLog" | "setCameraStatus">
+  state: Pick<AppState, "setLastCaptureTime" | "setLastResultTime" | "setLatestAnswer" | "setIsProcessing" | "addLog" | "setCameraStatus">,
+  knowledgeSource = "BABOK Guide"
 ): Promise<void> {
   if (isCapturing) {
     state.addLog("Skipping — previous capture still in progress", "warn");
@@ -37,6 +38,7 @@ async function captureAndSend(
 
     const formData = new FormData();
     formData.append("image", blob, "capture.jpg");
+    formData.append("knowledge_source", knowledgeSource);
 
     state.setLastCaptureTime(new Date());
     state.addLog("Capture sent to server", "info");
@@ -72,14 +74,15 @@ async function captureAndSend(
 export function startCaptureLoop(
   videoEl: HTMLVideoElement,
   state: Pick<AppState, "setLastCaptureTime" | "setLastResultTime" | "setLatestAnswer" | "setIsProcessing" | "addLog" | "setCameraStatus">,
-  intervalMs = 30000
+  intervalMs = 30000,
+  knowledgeSource = "BABOK Guide"
 ): void {
   stopCaptureLoop();
 
-  captureAndSend(videoEl, state);
+  captureAndSend(videoEl, state, knowledgeSource);
 
   captureIntervalId = setInterval(() => {
-    captureAndSend(videoEl, state);
+    captureAndSend(videoEl, state, knowledgeSource);
   }, intervalMs);
 }
 

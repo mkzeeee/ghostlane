@@ -10,14 +10,14 @@ from openai import OpenAI
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 
-def answer_mcq_from_image(image_path: str, model: str = "gpt-5.3") -> dict:
+def answer_mcq_from_image(image_path: str, model: str = "gpt-4o", knowledge_source: str = "BABOK Guide") -> dict:
     path = Path(image_path)
 
     if not path.exists():
         raise FileNotFoundError(f"Image not found: {image_path}")
 
     file_size_kb = path.stat().st_size / 1024
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"[SOLVER] Image: {image_path}")
     print(f"[SOLVER] File size: {file_size_kb:.1f} KB")
     print(f"[SOLVER] Model: {model}")
@@ -29,23 +29,23 @@ def answer_mcq_from_image(image_path: str, model: str = "gpt-5.3") -> dict:
     image_b64 = base64.b64encode(path.read_bytes()).decode("utf-8")
     data_url = f"data:{mime_type};base64,{image_b64}"
 
-    prompt = """
+    prompt = f"""
 You are reading a screenshot of a multiple-choice exam question.
 
-The exam is based on the BABOK Guide (Business Analysis Body of Knowledge) and is designed to test knowledge of business analysis concepts, techniques, and practices as defined by IIBA.
+The exam is based on the {knowledge_source} and is designed to test knowledge of the concepts, techniques, and practices defined within it.
 
 Your job:
 1. Extract the question text exactly as clearly as possible.
 2. Extract all answer choices in order.
-3. Identify the single best correct answer according to the BABOK Guide.
+3. Identify the single best correct answer according to the {knowledge_source}.
 4. Return ONLY valid JSON in this exact schema:
 
-{
+{{
   "question": "string",
   "choices": ["choice 1", "choice 2", "choice 3", "choice 4"],
   "correct_answer": "one of the choices exactly",
-  "explanation": "brief explanation grounded in BABOK principles"
-}
+  "explanation": "brief explanation grounded in {knowledge_source} principles"
+}}
 
 Important:
 - Do not add markdown.
@@ -75,7 +75,7 @@ Important:
 
     print(f"\n[SOLVER] Raw model response:")
     print(f"{text}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     try:
         result = json.loads(text)
@@ -91,7 +91,7 @@ Important:
     print(f"[SOLVER] Question: {result.get('question', '')[:120]}")
     print(f"[SOLVER] Choices:")
     for i, c in enumerate(choices):
-        print(f"  {chr(65+i)}. {c}")
+        print(f"  {chr(65 + i)}. {c}")
     print(f"[SOLVER] Correct answer: {correct_answer}")
 
     answer_letter = ""
@@ -101,7 +101,9 @@ Important:
                 answer_letter = chr(ord("A") + i)
                 break
         if not answer_letter and choices:
-            print(f"[SOLVER] WARNING: correct_answer not found in choices list — defaulting to A")
+            print(
+                f"[SOLVER] WARNING: correct_answer not found in choices list — defaulting to A"
+            )
             answer_letter = "A"
 
     print(f"[SOLVER] Answer letter resolved: {answer_letter}")
