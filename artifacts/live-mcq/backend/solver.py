@@ -10,7 +10,7 @@ from openai import OpenAI
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 
-def answer_mcq_from_image(image_path: str, model: str = "gpt-4o-mini") -> dict:
+def answer_mcq_from_image(image_path: str, model: str = "gpt-4o") -> dict:
     """
     Takes an image of a multiple-choice question and returns:
     - extracted question text
