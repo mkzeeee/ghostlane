@@ -80,7 +80,7 @@ export function CameraView() {
         <StatusBadge status={app.cameraStatus} />
       </div>
 
-      <div className="mx-4 rounded-xl overflow-hidden bg-gray-900 aspect-video relative flex items-center justify-center">
+      <div className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center" style={{ height: "52vw", minHeight: "220px", maxHeight: "380px" }}>
         <video
           ref={videoRef}
           autoPlay
