@@ -9,9 +9,15 @@ let onAnswerCallback: AnswerCallback | null = null;
 let onStatusCallback: StatusCallback | null = null;
 
 function getBackendUrl(): string {
-  const base = import.meta.env.BASE_URL || "/";
-  const origin = window.location.origin;
-  return `${origin}/flask`;
+  return `${window.location.origin}/flask`;
+}
+
+export function updateCallbacks(
+  onAnswer: AnswerCallback,
+  onStatus: StatusCallback
+): void {
+  onAnswerCallback = onAnswer;
+  onStatusCallback = onStatus;
 }
 
 export function initSocket(
@@ -53,6 +59,7 @@ export function initSocket(
     onStatusCallback?.("live");
   });
 
+  // Always calls the latest registered callback, not a stale closure
   socket.on("latest_answer_updated", (data: AnswerResult) => {
     onAnswerCallback?.(data);
   });
