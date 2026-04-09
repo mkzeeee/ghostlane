@@ -10,21 +10,17 @@ from openai import OpenAI
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 
-def answer_mcq_from_image(image_path: str, model: str = "gpt-5.3") -> dict:
-    """
-    Takes an image of a multiple-choice question and returns:
-    - extracted question text
-    - extracted answers
-    - correct answer
-    - explanation
-    - answer_letter (A/B/C/D computed from position)
-    - question_preview (first 8 words)
-    - processed_at (ISO timestamp)
-    """
+def answer_mcq_from_image(image_path: str, model: str = "gpt-4o") -> dict:
     path = Path(image_path)
 
     if not path.exists():
         raise FileNotFoundError(f"Image not found: {image_path}")
+
+    file_size_kb = path.stat().st_size / 1024
+    print(f"\n{'='*60}")
+    print(f"[SOLVER] Image: {image_path}")
+    print(f"[SOLVER] File size: {file_size_kb:.1f} KB")
+    print(f"[SOLVER] Model: {model}")
 
     mime_type, _ = mimetypes.guess_type(path.name)
     if mime_type is None:
@@ -57,6 +53,7 @@ Important:
 - If text is slightly unclear, reconstruct it carefully from context.
 """
 
+    print(f"[SOLVER] Sending image to OpenAI...")
     response = client.chat.completions.create(
         model=model,
         messages=[
@@ -76,15 +73,26 @@ Important:
 
     text = response.choices[0].message.content.strip()
 
+    print(f"\n[SOLVER] Raw model response:")
+    print(f"{text}")
+    print(f"{'='*60}\n")
+
     try:
         result = json.loads(text)
     except json.JSONDecodeError as e:
+        print(f"[SOLVER] ERROR: Could not parse JSON from model output")
         raise ValueError(
             f"Model did not return valid JSON.\nRaw output:\n{text}"
         ) from e
 
     choices = result.get("choices", [])
     correct_answer = result.get("correct_answer", "")
+
+    print(f"[SOLVER] Question: {result.get('question', '')[:120]}")
+    print(f"[SOLVER] Choices:")
+    for i, c in enumerate(choices):
+        print(f"  {chr(65+i)}. {c}")
+    print(f"[SOLVER] Correct answer: {correct_answer}")
 
     answer_letter = ""
     if correct_answer and choices:
@@ -93,7 +101,10 @@ Important:
                 answer_letter = chr(ord("A") + i)
                 break
         if not answer_letter and choices:
+            print(f"[SOLVER] WARNING: correct_answer not found in choices list — defaulting to A")
             answer_letter = "A"
+
+    print(f"[SOLVER] Answer letter resolved: {answer_letter}")
 
     question = result.get("question", "")
     words = question.split()
