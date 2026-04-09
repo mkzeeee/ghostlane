@@ -1,4 +1,4 @@
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import { Play, Square, Video, Loader2, Timer, BookOpen } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { StatusBadge } from "./StatusBadge";
@@ -9,6 +9,7 @@ const INTERVAL_OPTIONS = [10, 15, 20, 30, 45, 60, 90, 120];
 export function CameraView() {
   const app = useApp();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [aspectRatio, setAspectRatio] = useState<string>("16 / 9");
 
   const handleEnableCamera = useCallback(async () => {
     if (!videoRef.current) return;
@@ -83,7 +84,17 @@ export function CameraView() {
     const video = videoRef.current;
     if (video && app.cameraStream) {
       video.srcObject = app.cameraStream;
+
+      const onMeta = () => {
+        if (video.videoWidth && video.videoHeight) {
+          setAspectRatio(`${video.videoWidth} / ${video.videoHeight}`);
+        }
+      };
+
+      video.addEventListener("loadedmetadata", onMeta);
       video.play().catch(() => {});
+
+      return () => video.removeEventListener("loadedmetadata", onMeta);
     }
   }, [app.cameraStream]);
 
@@ -103,7 +114,7 @@ export function CameraView() {
 
       <div
         className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center"
-        style={{ height: "300px" }}
+        style={{ aspectRatio }}
       >
         <video
           ref={videoRef}
