@@ -10,7 +10,7 @@ from openai import OpenAI
 client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 
 
-def answer_mcq_from_image(image_path: str, model: str = "gpt-4o") -> dict:
+def answer_mcq_from_image(image_path: str, model: str = "gpt-5.3") -> dict:
     path = Path(image_path)
 
     if not path.exists():
@@ -32,19 +32,19 @@ def answer_mcq_from_image(image_path: str, model: str = "gpt-4o") -> dict:
     prompt = """
 You are reading a screenshot of a multiple-choice exam question.
 
-The exam uses the latest PMBOK version, and the question is designed to test knowledge of project management concepts.
+The exam is based on the BABOK Guide (Business Analysis Body of Knowledge) and is designed to test knowledge of business analysis concepts, techniques, and practices as defined by IIBA.
 
 Your job:
 1. Extract the question text exactly as clearly as possible.
 2. Extract all answer choices in order.
-3. Identify the single best correct answer.
+3. Identify the single best correct answer according to the BABOK Guide.
 4. Return ONLY valid JSON in this exact schema:
 
 {
   "question": "string",
   "choices": ["choice 1", "choice 2", "choice 3", "choice 4"],
   "correct_answer": "one of the choices exactly",
-  "explanation": "brief explanation"
+  "explanation": "brief explanation grounded in BABOK principles"
 }
 
 Important:
