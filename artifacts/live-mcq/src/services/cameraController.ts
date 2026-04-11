@@ -56,10 +56,15 @@ async function captureAndSend(
       body: formData,
     });
 
-    const data = await response.json();
+    let data: Record<string, unknown>;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(`Server returned non-JSON response (status ${response.status}) — is the backend running?`);
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || `Server error ${response.status}`);
+      throw new Error((data.error as string) || `Server error ${response.status}`);
     }
 
     if (data.result) {

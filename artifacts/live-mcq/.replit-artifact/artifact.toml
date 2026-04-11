@@ -38,5 +38,8 @@ localPort = 5001
 [services.development]
 run = "cd /home/runner/workspace/artifacts/live-mcq/backend && python app.py"
 
+[services.production]
+run = "cd /home/runner/workspace/artifacts/live-mcq/backend && python app.py"
+
 [services.env]
 FLASK_PORT = "5001"
