@@ -10,6 +10,8 @@ export function CameraView() {
   const app = useApp();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [aspectRatio, setAspectRatio] = useState<string>("16 / 9");
+  const [zoom, setZoom] = useState(1);
+  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
 
   const handleEnableCamera = useCallback(async () => {
     if (!videoRef.current) return;
@@ -114,7 +116,24 @@ export function CameraView() {
 
       <div
         className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center"
-        style={{ aspectRatio }}
+        style={{ aspectRatio, touchAction: "none" }}
+        onTouchStart={(e) => {
+          if (e.touches.length === 2) {
+            const dx = e.touches[1].clientX - e.touches[0].clientX;
+            const dy = e.touches[1].clientY - e.touches[0].clientY;
+            pinchRef.current = { dist: Math.hypot(dx, dy), zoom };
+          }
+        }}
+        onTouchMove={(e) => {
+          if (e.touches.length === 2 && pinchRef.current) {
+            const dx = e.touches[1].clientX - e.touches[0].clientX;
+            const dy = e.touches[1].clientY - e.touches[0].clientY;
+            const newDist = Math.hypot(dx, dy);
+            const raw = pinchRef.current.zoom * (newDist / pinchRef.current.dist);
+            setZoom(Math.min(5, Math.max(1, raw)));
+          }
+        }}
+        onTouchEnd={() => { pinchRef.current = null; }}
       >
         <video
           ref={videoRef}
@@ -122,11 +141,17 @@ export function CameraView() {
           playsInline
           muted
           className="w-full h-full object-cover"
+          style={{ transform: `scale(${zoom})`, transformOrigin: "center center", transition: zoom === 1 ? "transform 0.2s" : "none" }}
         />
         {!app.cameraStream && (
           <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3">
             <Video size={40} className="text-gray-400" />
             <p className="text-sm text-gray-400">Camera not enabled</p>
+          </div>
+        )}
+        {zoom > 1 && (
+          <div className="absolute top-2 left-2 bg-black/60 rounded-lg px-2 py-1 text-white text-xs font-semibold">
+            {zoom.toFixed(1)}×
           </div>
         )}
         {app.isProcessing && (
@@ -135,6 +160,14 @@ export function CameraView() {
           </div>
         )}
       </div>
+      {zoom > 1 && (
+        <button
+          onClick={() => setZoom(1)}
+          className="mx-auto mt-1 flex items-center gap-1 text-xs text-indigo-500 font-medium"
+        >
+          Reset zoom
+        </button>
+      )}
 
       <div className="px-4 pt-3 flex gap-3">
         {!app.cameraStream && (
