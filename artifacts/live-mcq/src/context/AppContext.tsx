@@ -14,6 +14,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("offline");
   const [captureIntervalSec, setCaptureIntervalSec] = useState(30);
   const [knowledgeSource, setKnowledgeSource] = useState("BABOK Guide");
+  const [questionCount, setQuestionCount] = useState(0);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
 
@@ -52,6 +53,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setCaptureIntervalSec,
         knowledgeSource,
         setKnowledgeSource,
+        questionCount,
+        setQuestionCount,
         logs,
         addLog,
         clearLogs,

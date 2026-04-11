@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Wifi, WifiOff, RefreshCw, Clock } from "lucide-react";
+import { useState } from "react";
+import { Wifi, WifiOff, RefreshCw, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import type { SocketStatus } from "../types";
 
@@ -10,13 +10,9 @@ function ConnectionBadge({ status }: { status: SocketStatus }) {
     offline: { label: "Offline", Icon: WifiOff, color: "text-gray-400" },
   };
   const { label, Icon, color } = cfg[status];
-
   return (
     <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${color}`}>
-      <Icon
-        size={12}
-        className={status === "reconnecting" ? "animate-spin" : status === "live" ? "" : ""}
-      />
+      <Icon size={12} className={status === "reconnecting" ? "animate-spin" : ""} />
       {label}
     </span>
   );
@@ -27,7 +23,8 @@ function formatTime(isoString: string): string {
 }
 
 export function AnswerView() {
-  const { latestAnswer, socketStatus } = useApp();
+  const { latestAnswer, socketStatus, questionCount } = useApp();
+  const [questionExpanded, setQuestionExpanded] = useState(false);
 
   const letterColors: Record<string, string> = {
     A: "from-blue-500 to-blue-600",
@@ -40,6 +37,12 @@ export function AnswerView() {
     latestAnswer?.answer_letter && letterColors[latestAnswer.answer_letter]
       ? letterColors[latestAnswer.answer_letter]
       : "from-indigo-500 to-indigo-600";
+
+  const displayNumber = latestAnswer?.question_number
+    ? latestAnswer.question_number
+    : questionCount > 0
+    ? String(questionCount)
+    : null;
 
   return (
     <div className="flex flex-col h-full p-4 gap-4">
@@ -62,6 +65,14 @@ export function AnswerView() {
         </div>
       ) : (
         <div className="flex flex-col gap-3 flex-1">
+
+          {displayNumber && (
+            <div className="flex items-baseline gap-2">
+              <span className="text-6xl font-black text-gray-900 leading-none">{displayNumber}</span>
+              <span className="text-sm font-medium text-gray-400 pb-1">Question</span>
+            </div>
+          )}
+
           <div className={`rounded-2xl bg-gradient-to-br ${gradientClass} p-6 text-white shadow-lg`}>
             <div className="flex items-start gap-4">
               <div className="flex-shrink-0 w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
@@ -71,21 +82,30 @@ export function AnswerView() {
                 <p className="text-xs font-semibold uppercase tracking-widest text-white/70 mb-1">
                   Correct Answer
                 </p>
-                <p className="text-sm font-medium leading-snug line-clamp-3">
+                <p className="text-sm font-medium leading-snug">
                   {latestAnswer.correct_answer}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
-              Question
-            </p>
-            <p className="text-gray-700 text-sm leading-relaxed line-clamp-4">
+          <button
+            onClick={() => setQuestionExpanded((v) => !v)}
+            className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm text-left w-full"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">
+                Question
+              </p>
+              {questionExpanded
+                ? <ChevronUp size={15} className="text-gray-400 flex-shrink-0" />
+                : <ChevronDown size={15} className="text-gray-400 flex-shrink-0" />
+              }
+            </div>
+            <p className={`text-gray-700 text-sm leading-relaxed ${questionExpanded ? "" : "line-clamp-3"}`}>
               {latestAnswer.question}
             </p>
-          </div>
+          </button>
 
           <div className="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
@@ -106,9 +126,7 @@ export function AnswerView() {
                   >
                     <span
                       className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                        isCorrect
-                          ? "bg-green-500 text-white"
-                          : "bg-gray-200 text-gray-600"
+                        isCorrect ? "bg-green-500 text-white" : "bg-gray-200 text-gray-600"
                       }`}
                     >
                       {letter}

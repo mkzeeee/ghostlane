@@ -25,12 +25,13 @@ function AppInner() {
     (result: AnswerResult) => {
       setLatestAnswer(result);
       setLastResultTime(new Date());
+      app.setQuestionCount((c) => c + 1);
       addLog(
         `Answer received: ${result.answer_letter} — ${result.question_preview}`,
         "success"
       );
     },
-    [setLatestAnswer, setLastResultTime, addLog]
+    [setLatestAnswer, setLastResultTime, addLog, app]
   );
 
   // Keep socket callbacks up to date every render so they never go stale

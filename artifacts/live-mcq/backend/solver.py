@@ -35,12 +35,15 @@ You are reading a screenshot of a multiple-choice exam question.
 The exam is based on the {knowledge_source} and is designed to test knowledge of the concepts, techniques, and practices defined within it.
 
 Your job:
-1. Extract the question text exactly as clearly as possible.
-2. Extract all answer choices in order.
-3. Identify the single best correct answer according to the {knowledge_source}.
-4. Return ONLY valid JSON in this exact schema:
+1. Extract the question number if visible on screen (e.g. "7", "Q7", "12 of 50"). Return null if not shown.
+2. Extract the question text exactly as clearly as possible.
+3. Extract all answer choices in order.
+4. Identify the single best correct answer according to the {knowledge_source}.
+   Note: there may be more than one plausible answer — choose the MOST correct one.
+5. Return ONLY valid JSON in this exact schema:
 
 {{
+  "question_number": "string or null",
   "question": "string",
   "choices": ["choice 1", "choice 2", "choice 3", "choice 4"],
   "correct_answer": "one of the choices exactly",

@@ -1,4 +1,5 @@
 export interface AnswerResult {
+  question_number: string | null;
   question: string;
   question_preview: string;
   choices: string[];
@@ -51,6 +52,9 @@ export interface AppState {
 
   knowledgeSource: string;
   setKnowledgeSource: (source: string) => void;
+
+  questionCount: number;
+  setQuestionCount: (count: number | ((prev: number) => number)) => void;
 
   logs: LogEntry[];
   addLog: (message: string, type?: LogEntry["type"]) => void;
