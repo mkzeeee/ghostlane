@@ -17,13 +17,21 @@ async function captureAndSend(
     return;
   }
 
+  // readyState < 2 means the video has no frame data yet — drawImage would throw
+  // on WebKit/Safari with "The string did not match the expected pattern"
+  if (videoEl.readyState < 2 || !videoEl.videoWidth || !videoEl.videoHeight) {
+    state.addLog("Camera warming up — retrying in 2s", "warn");
+    setTimeout(() => captureAndSend(videoEl, state, knowledgeSource), 2000);
+    return;
+  }
+
   isCapturing = true;
   state.setIsProcessing(true);
 
   try {
     const canvas = document.createElement("canvas");
-    canvas.width = videoEl.videoWidth || 1280;
-    canvas.height = videoEl.videoHeight || 720;
+    canvas.width = videoEl.videoWidth;
+    canvas.height = videoEl.videoHeight;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Could not get canvas context");
     ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
