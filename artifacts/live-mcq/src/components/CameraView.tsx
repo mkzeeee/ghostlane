@@ -1,16 +1,38 @@
 import { useRef, useEffect, useCallback, useState } from "react";
-import { Play, Square, Video, Loader2, Timer, BookOpen } from "lucide-react";
+import { Play, Square, Video, Loader2, Timer, BookOpen, ImageUp } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import { StatusBadge } from "./StatusBadge";
 import { enableCamera, startCaptureLoop, stopCaptureLoop } from "../services/cameraController";
+
+const FLASK_BASE = `${window.location.origin}/flask`;
+
+async function uploadImageFile(
+  file: File,
+  knowledgeSource: string,
+): Promise<unknown> {
+  const form = new FormData();
+  form.append("image", file);
+  form.append("knowledge_source", knowledgeSource);
+  const res = await fetch(`${FLASK_BASE}/api/process-frame`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error((body as { error?: string }).error ?? `HTTP ${res.status}`);
+  }
+  return (await res.json()).result;
+}
 
 const INTERVAL_OPTIONS = [10, 15, 20, 30, 45, 60, 90, 120];
 
 export function CameraView() {
   const app = useApp();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [aspectRatio, setAspectRatio] = useState<string>("16 / 9");
   const [zoom, setZoom] = useState(1);
+  const [uploadProcessing, setUploadProcessing] = useState(false);
   const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
 
   const handleEnableCamera = useCallback(async () => {
@@ -61,6 +83,29 @@ export function CameraView() {
     app.setCameraStatus(app.cameraStream ? "idle" : "camera-off");
     app.addLog("Session stopped", "info");
   }, [app]);
+
+  const handleUploadFile = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      e.target.value = "";
+      setUploadProcessing(true);
+      app.addLog(`Uploading image: ${file.name}`, "info");
+      try {
+        const result = await uploadImageFile(file, app.knowledgeSource);
+        app.setLatestAnswer(result as Parameters<typeof app.setLatestAnswer>[0]);
+        app.setLastResultTime(new Date());
+        app.setQuestionCount((prev) => prev + 1);
+        app.addLog("Image analysed — switching to Answer tab", "success");
+        app.setActiveTab("answer");
+      } catch (err) {
+        app.addLog(`Upload failed: ${(err as Error).message}`, "error");
+      } finally {
+        setUploadProcessing(false);
+      }
+    },
+    [app],
+  );
 
   const handleIntervalChange = useCallback((sec: number) => {
     app.setCaptureIntervalSec(sec);
@@ -196,6 +241,33 @@ export function CameraView() {
             Stop
           </button>
         )}
+      </div>
+
+      <div className="px-4 pt-2">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleUploadFile}
+        />
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploadProcessing}
+          className="w-full flex items-center justify-center gap-2 bg-white border border-gray-200 text-gray-700 rounded-xl py-2.5 font-medium text-sm active:bg-gray-50 transition-colors shadow-sm disabled:opacity-60"
+        >
+          {uploadProcessing ? (
+            <>
+              <Loader2 size={16} className="animate-spin text-indigo-500" />
+              Analysing image…
+            </>
+          ) : (
+            <>
+              <ImageUp size={16} className="text-indigo-500" />
+              Upload &amp; Analyse Image
+            </>
+          )}
+        </button>
       </div>
 
       <div className="mx-4 mt-3 p-3 bg-gray-50 rounded-xl space-y-2.5">

@@ -13,7 +13,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [latestAnswer, setLatestAnswer] = useState<AnswerResult | null>(null);
   const [socketStatus, setSocketStatus] = useState<SocketStatus>("offline");
   const [captureIntervalSec, setCaptureIntervalSec] = useState(30);
-  const [knowledgeSource, setKnowledgeSource] = useState("BABOK Guide");
+  const [knowledgeSource, setKnowledgeSource] = useState("PMBOK Guide");
   const [questionCount, setQuestionCount] = useState(0);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);

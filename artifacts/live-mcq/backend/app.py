@@ -59,7 +59,7 @@ def process_frame():
             image_file.save(tmp.name)
             tmp_path = tmp.name
 
-        knowledge_source = request.form.get("knowledge_source", "BABOK Guide").strip() or "BABOK Guide"
+        knowledge_source = request.form.get("knowledge_source", "PMBOK Guide").strip() or "PMBOK Guide"
         result = answer_mcq_from_image(tmp_path, knowledge_source=knowledge_source)
 
         session_state.set_latest_result(result)
