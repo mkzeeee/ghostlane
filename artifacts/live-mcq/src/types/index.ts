@@ -1,10 +1,14 @@
 export interface AnswerResult {
   question_number: string | null;
+  question_type: "single" | "multiple";
+  num_correct: number | null;
   question: string;
   question_preview: string;
   choices: string[];
   correct_answer: string;
+  correct_answers: string[];
   answer_letter: string;
+  correct_answer_letters: string[];
   explanation: string;
   processed_at: string;
 }

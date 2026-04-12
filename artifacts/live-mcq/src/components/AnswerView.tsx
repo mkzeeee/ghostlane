@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Wifi, WifiOff, RefreshCw, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import type { SocketStatus } from "../types";
+import type { AnswerResult, SocketStatus } from "../types";
 
 function ConnectionBadge({ status }: { status: SocketStatus }) {
   const cfg: Record<SocketStatus, { label: string; Icon: typeof Wifi; color: string }> = {
@@ -22,27 +22,97 @@ function formatTime(isoString: string): string {
   return new Date(isoString).toLocaleTimeString();
 }
 
+const LETTER_COLORS: Record<string, { bg: string; text: string }> = {
+  A: { bg: "bg-blue-500", text: "text-white" },
+  B: { bg: "bg-emerald-500", text: "text-white" },
+  C: { bg: "bg-violet-500", text: "text-white" },
+  D: { bg: "bg-amber-500", text: "text-white" },
+  E: { bg: "bg-rose-500", text: "text-white" },
+};
+
+const GRADIENT_COLORS: Record<string, string> = {
+  A: "from-blue-500 to-blue-600",
+  B: "from-emerald-500 to-emerald-600",
+  C: "from-violet-500 to-violet-600",
+  D: "from-amber-500 to-amber-600",
+  E: "from-rose-500 to-rose-600",
+};
+
+function SingleAnswerCard({ answer }: { answer: AnswerResult }) {
+  const gradientClass = GRADIENT_COLORS[answer.answer_letter] ?? "from-indigo-500 to-indigo-600";
+  return (
+    <div className={`rounded-2xl bg-gradient-to-br ${gradientClass} p-6 text-white shadow-lg`}>
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+          <span className="text-4xl font-black">{answer.answer_letter}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-widest text-white/70 mb-1">
+            Correct Answer
+          </p>
+          <p className="text-sm font-medium leading-snug">{answer.correct_answer}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MultipleAnswerCard({ answer }: { answer: AnswerResult }) {
+  const correctSet = new Set(answer.correct_answer_letters);
+  const numCorrect = answer.num_correct ?? answer.correct_answer_letters.length;
+
+  return (
+    <div className="rounded-2xl bg-gray-900 p-5 shadow-lg">
+      <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1">
+        Select {numCorrect} correct answer{numCorrect !== 1 ? "s" : ""}
+      </p>
+      <div className="flex gap-2 mt-3 flex-wrap">
+        {answer.choices.map((_, i) => {
+          const letter = String.fromCharCode(65 + i);
+          const isCorrect = correctSet.has(letter);
+          const colors = LETTER_COLORS[letter];
+          return (
+            <div
+              key={letter}
+              className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl font-black transition-all ${
+                isCorrect
+                  ? `${colors?.bg ?? "bg-indigo-500"} ${colors?.text ?? "text-white"} shadow-md scale-110`
+                  : "bg-gray-700 text-gray-500"
+              }`}
+            >
+              {letter}
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex gap-1.5 flex-wrap">
+        {answer.correct_answer_letters.map((letter) => {
+          const colors = LETTER_COLORS[letter];
+          return (
+            <span
+              key={letter}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${colors?.bg ?? "bg-indigo-500"} ${colors?.text ?? "text-white"}`}
+            >
+              {letter} — {answer.choices[letter.charCodeAt(0) - 65]}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function AnswerView() {
   const { latestAnswer, socketStatus, questionCount } = useApp();
   const [questionExpanded, setQuestionExpanded] = useState(false);
-
-  const letterColors: Record<string, string> = {
-    A: "from-blue-500 to-blue-600",
-    B: "from-emerald-500 to-emerald-600",
-    C: "from-violet-500 to-violet-600",
-    D: "from-amber-500 to-amber-600",
-  };
-
-  const gradientClass =
-    latestAnswer?.answer_letter && letterColors[latestAnswer.answer_letter]
-      ? letterColors[latestAnswer.answer_letter]
-      : "from-indigo-500 to-indigo-600";
 
   const displayNumber = latestAnswer?.question_number
     ? latestAnswer.question_number
     : questionCount > 0
     ? String(questionCount)
     : null;
+
+  const isMultiple = latestAnswer?.question_type === "multiple";
 
   return (
     <div className="flex flex-col h-full p-4 gap-4">
@@ -69,25 +139,16 @@ export function AnswerView() {
           {displayNumber && (
             <div className="flex items-baseline gap-2">
               <span className="text-6xl font-black text-gray-900 leading-none">{displayNumber}</span>
-              <span className="text-sm font-medium text-gray-400 pb-1">Question</span>
+              <span className="text-sm font-medium text-gray-400 pb-1">
+                Question{isMultiple ? " · Multiple answers" : ""}
+              </span>
             </div>
           )}
 
-          <div className={`rounded-2xl bg-gradient-to-br ${gradientClass} p-6 text-white shadow-lg`}>
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
-                <span className="text-4xl font-black">{latestAnswer.answer_letter}</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-widest text-white/70 mb-1">
-                  Correct Answer
-                </p>
-                <p className="text-sm font-medium leading-snug">
-                  {latestAnswer.correct_answer}
-                </p>
-              </div>
-            </div>
-          </div>
+          {isMultiple
+            ? <MultipleAnswerCard answer={latestAnswer} />
+            : <SingleAnswerCard answer={latestAnswer} />
+          }
 
           <button
             onClick={() => setQuestionExpanded((v) => !v)}
@@ -114,7 +175,7 @@ export function AnswerView() {
             <div className="space-y-2">
               {latestAnswer.choices.map((choice, i) => {
                 const letter = String.fromCharCode(65 + i);
-                const isCorrect = letter === latestAnswer.answer_letter;
+                const isCorrect = latestAnswer.correct_answer_letters.includes(letter);
                 return (
                   <div
                     key={i}
