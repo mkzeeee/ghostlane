@@ -102,16 +102,22 @@ function MultipleAnswerCard({ answer }: { answer: AnswerResult }) {
   );
 }
 
+function parseQuestionNumber(raw: string | null, fallback: number): { num: string; total: string | null } | null {
+  if (raw) {
+    const match = raw.match(/^(\d+)\s*(?:of|\/)\s*(\d+)$/i);
+    if (match) return { num: match[1], total: match[2] };
+    const single = raw.match(/^[Qq]?(\d+)$/);
+    if (single) return { num: single[1], total: null };
+  }
+  if (fallback > 0) return { num: String(fallback), total: null };
+  return null;
+}
+
 export function AnswerView() {
   const { latestAnswer, socketStatus, questionCount } = useApp();
   const [questionExpanded, setQuestionExpanded] = useState(false);
 
-  const displayNumber = latestAnswer?.question_number
-    ? latestAnswer.question_number
-    : questionCount > 0
-    ? String(questionCount)
-    : null;
-
+  const qNum = parseQuestionNumber(latestAnswer?.question_number ?? null, questionCount);
   const isMultiple = latestAnswer?.question_type === "multiple";
 
   return (
@@ -136,12 +142,12 @@ export function AnswerView() {
       ) : (
         <div className="flex flex-col gap-3 flex-1">
 
-          {displayNumber && (
-            <div className="flex items-baseline gap-2">
-              <span className="text-6xl font-black text-gray-900 leading-none">{displayNumber}</span>
-              <span className="text-sm font-medium text-gray-400 pb-1">
-                Question{isMultiple ? " · Multiple answers" : ""}
-              </span>
+          {qNum && (
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-7xl font-black text-gray-900 leading-none tracking-tight">{qNum.num}</span>
+              {qNum.total && (
+                <span className="text-base font-semibold text-gray-400 pb-1">/ {qNum.total}</span>
+              )}
             </div>
           )}
 
