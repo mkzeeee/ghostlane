@@ -1,10 +1,11 @@
 /**
  * GhostLane brand mark.
  *
- * Concept: a single hairline rule bisects every glyph at precisely the
- * x-height mid-point — the same horizontal register as the crossbars of
- * the H, A and E and the inner shelf of the G.  The rule extends edge-to-
- * edge so the word is divided cleanly into two equal bands.
+ * A single rule bisects the wordmark at cap-height mid-point — the exact
+ * register of the crossbars in H, A and E.  The rule is thick enough to
+ * fully suppress those crossbars so A reads as Ʌ (two diagonals only),
+ * H and E lose their mid-strokes, and the rule itself becomes the shared
+ * horizontal element.  It extends 12 px beyond the first and last glyph.
  */
 
 interface Props {
@@ -15,38 +16,64 @@ export function GhostLaneWordmark({ className = "" }: Props) {
   return (
     <div className={`relative inline-block leading-none select-none ${className}`}>
       <span
-        className="block text-[20px] font-black tracking-[0.2em] text-gray-950"
-        style={{ fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif", lineHeight: 1 }}
+        className="relative block font-black text-gray-950"
+        style={{
+          fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
+          fontSize: 20,
+          lineHeight: 1,
+          letterSpacing: "0.2em",
+        }}
       >
         GHOSTLANE
       </span>
-      {/* Rule sits at cap-height midpoint (~44 % of the em box) */}
+
+      {/*
+        Rule properties:
+        - height 6 px  →  fully covers the ~3 px crossbars of H, A, E in
+          Inter Black at 20 px
+        - centered at 42 % of em  →  cap-height mid-point for Inter metrics
+          (baseline ≈ 80 %, cap-height ≈ 72.7 % of em, mid = ~42 %)
+        - left / right −12 px  →  bleeds past G on the left and E on the right
+      */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bg-gray-950 pointer-events-none"
-        style={{ top: "44%", height: "1.5px" }}
+        className="absolute bg-gray-950 pointer-events-none"
+        style={{
+          top: "42%",
+          left: "-12px",
+          right: "-12px",
+          height: "6px",
+          transform: "translateY(-50%)",
+        }}
       />
     </div>
   );
 }
 
-/**
- * Compact GL mark — used wherever space is limited.
- * Same rule / glyph relationship as the full wordmark.
- */
 export function GhostLaneMark({ className = "" }: Props) {
   return (
     <div className={`relative inline-block leading-none select-none ${className}`}>
       <span
-        className="block text-[18px] font-black tracking-[0.12em] text-gray-950"
-        style={{ fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif", lineHeight: 1 }}
+        className="relative block font-black text-gray-950"
+        style={{
+          fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
+          fontSize: 18,
+          lineHeight: 1,
+          letterSpacing: "0.12em",
+        }}
       >
         GL
       </span>
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bg-gray-950 pointer-events-none"
-        style={{ top: "44%", height: "1.5px" }}
+        className="absolute bg-gray-950 pointer-events-none"
+        style={{
+          top: "42%",
+          left: "-8px",
+          right: "-8px",
+          height: "6px",
+          transform: "translateY(-50%)",
+        }}
       />
     </div>
   );
