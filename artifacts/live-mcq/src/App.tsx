@@ -4,8 +4,6 @@ import { BottomNav } from "./components/BottomNav";
 import { CameraView } from "./components/CameraView";
 import { AnswerView } from "./components/AnswerView";
 import { GhostLaneWordmark } from "./components/GhostLaneLogo";
-import { StatusBadge } from "./components/StatusBadge";
-import { ConnectionBadge } from "./components/ConnectionBadge";
 import { initSocket, updateCallbacks } from "./services/socket";
 import type { AnswerResult } from "./types";
 
