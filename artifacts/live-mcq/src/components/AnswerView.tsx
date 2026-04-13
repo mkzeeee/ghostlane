@@ -1,23 +1,7 @@
 import { useState } from "react";
-import { GhostLaneWordmark } from "./GhostLaneLogo";
-import { Wifi, WifiOff, RefreshCw, Clock, ChevronDown, ChevronUp } from "lucide-react";
+import { Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import type { AnswerResult, SocketStatus } from "../types";
-
-function ConnectionBadge({ status }: { status: SocketStatus }) {
-  const cfg: Record<SocketStatus, { label: string; Icon: typeof Wifi; color: string }> = {
-    live: { label: "Live", Icon: Wifi, color: "text-green-600" },
-    reconnecting: { label: "Reconnecting", Icon: RefreshCw, color: "text-yellow-500" },
-    offline: { label: "Offline", Icon: WifiOff, color: "text-gray-400" },
-  };
-  const { label, Icon, color } = cfg[status];
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${color}`}>
-      <Icon size={12} className={status === "reconnecting" ? "animate-spin" : ""} />
-      {label}
-    </span>
-  );
-}
+import type { AnswerResult } from "../types";
 
 function formatTime(isoString: string): string {
   return new Date(isoString).toLocaleTimeString();
@@ -115,7 +99,7 @@ function parseQuestionNumber(raw: string | null, fallback: number): { num: strin
 }
 
 export function AnswerView() {
-  const { latestAnswer, socketStatus, questionCount } = useApp();
+  const { latestAnswer, questionCount } = useApp();
   const [questionExpanded, setQuestionExpanded] = useState(false);
 
   const qNum = parseQuestionNumber(latestAnswer?.question_number ?? null, questionCount);
@@ -123,11 +107,6 @@ export function AnswerView() {
 
   return (
     <div className="flex flex-col h-full p-4 gap-4">
-      <div className="flex items-center justify-between">
-        <GhostLaneWordmark />
-        <ConnectionBadge status={socketStatus} />
-      </div>
-
       {!latestAnswer ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-6">
           <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center">

@@ -1,8 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from "react";
 import { Play, Square, Video, Loader2, Timer, BookOpen, ImageUp } from "lucide-react";
-import { GhostLaneWordmark } from "./GhostLaneLogo";
 import { useApp } from "../context/AppContext";
-import { StatusBadge } from "./StatusBadge";
 import { enableCamera, startCaptureLoop, stopCaptureLoop } from "../services/cameraController";
 
 const FLASK_BASE = `${window.location.origin}/flask`;
@@ -35,6 +33,17 @@ export function CameraView() {
   const [zoom, setZoom] = useState(1);
   const [uploadProcessing, setUploadProcessing] = useState(false);
   const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const cameraContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = cameraContainerRef.current;
+    if (!el) return;
+    const prevent = (e: TouchEvent) => {
+      if (e.touches.length < 2) e.preventDefault();
+    };
+    el.addEventListener("touchmove", prevent, { passive: false });
+    return () => el.removeEventListener("touchmove", prevent);
+  }, []);
 
   const handleEnableCamera = useCallback(async () => {
     if (!videoRef.current) return;
@@ -155,14 +164,10 @@ export function CameraView() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 pb-2 flex items-center justify-between">
-        <GhostLaneWordmark />
-        <StatusBadge status={app.cameraStatus} />
-      </div>
-
       <div
+        ref={cameraContainerRef}
         className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center"
-        style={{ aspectRatio, touchAction: "none" }}
+        style={{ aspectRatio, touchAction: "pinch-zoom" }}
         onTouchStart={(e) => {
           if (e.touches.length === 2) {
             const dx = e.touches[1].clientX - e.touches[0].clientX;
