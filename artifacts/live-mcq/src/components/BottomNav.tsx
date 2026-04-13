@@ -21,7 +21,7 @@ export function BottomNav() {
               onClick={() => setActiveTab(id)}
               className={`flex-1 flex flex-col items-center justify-center py-5 gap-1.5 transition-colors select-none active:bg-gray-100 ${
                 active
-                  ? "text-indigo-600"
+                  ? "text-gray-950"
                   : "text-gray-400 hover:text-gray-600"
               }`}
             >
@@ -35,7 +35,7 @@ export function BottomNav() {
                 {label}
               </span>
               {active && (
-                <span className="absolute bottom-0 h-0.5 w-10 bg-indigo-600 rounded-t-full" />
+                <span className="absolute bottom-0 h-0.5 w-10 bg-gray-950 rounded-t-full" />
               )}
             </button>
           );

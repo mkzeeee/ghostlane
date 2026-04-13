@@ -209,7 +209,7 @@ export function CameraView() {
       {zoom > 1 && (
         <button
           onClick={() => setZoom(1)}
-          className="mx-auto mt-1 flex items-center gap-1 text-xs text-indigo-500 font-medium"
+          className="mx-auto mt-1 flex items-center gap-1 text-xs text-gray-700 font-medium"
         >
           Reset zoom
         </button>
@@ -219,7 +219,7 @@ export function CameraView() {
         {!app.cameraStream && (
           <button
             onClick={handleEnableCamera}
-            className="flex-1 flex items-center justify-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl py-3 font-medium text-sm active:bg-indigo-100 transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-white text-gray-950 border border-gray-950 rounded-xl py-3 font-medium text-sm active:bg-gray-100 transition-colors"
           >
             <Video size={18} />
             Enable Camera
@@ -228,7 +228,7 @@ export function CameraView() {
         {!app.isRunning ? (
           <button
             onClick={handleStart}
-            className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white rounded-xl py-3 font-semibold text-sm active:bg-indigo-700 transition-colors shadow-sm"
+            className="flex-1 flex items-center justify-center gap-2 bg-gray-950 text-white rounded-xl py-3 font-semibold text-sm active:bg-gray-800 transition-colors shadow-sm"
           >
             <Play size={18} />
             Start
@@ -259,12 +259,12 @@ export function CameraView() {
         >
           {uploadProcessing ? (
             <>
-              <Loader2 size={16} className="animate-spin text-indigo-500" />
+              <Loader2 size={16} className="animate-spin text-gray-950" />
               Analysing image…
             </>
           ) : (
             <>
-              <ImageUp size={16} className="text-indigo-500" />
+              <ImageUp size={16} className="text-gray-950" />
               Upload &amp; Analyse Image
             </>
           )}
@@ -273,19 +273,19 @@ export function CameraView() {
 
       <div className="mx-4 mt-3 p-3 bg-gray-50 rounded-xl space-y-2.5">
         <div className="flex items-center gap-2">
-          <BookOpen size={13} className="text-indigo-400 shrink-0" />
+          <BookOpen size={13} className="text-gray-400 shrink-0" />
           <input
             type="text"
             value={app.knowledgeSource}
             onChange={(e) => app.setKnowledgeSource(e.target.value)}
             placeholder="e.g. BABOK Guide, PMBOK, PMP..."
-            className="flex-1 text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-indigo-400"
+            className="flex-1 text-xs bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400"
           />
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500 flex items-center gap-1.5">
-            <Timer size={13} className="text-indigo-400" />
+            <Timer size={13} className="text-gray-400" />
             Capture every
           </span>
           <div className="flex gap-1 flex-wrap justify-end">
@@ -295,7 +295,7 @@ export function CameraView() {
                 onClick={() => handleIntervalChange(sec)}
                 className={`px-2 py-0.5 rounded-lg text-xs font-medium transition-colors ${
                   app.captureIntervalSec === sec
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-gray-950 text-white"
                     : "bg-white border border-gray-200 text-gray-600 active:bg-gray-100"
                 }`}
               >
@@ -324,11 +324,11 @@ export function CameraView() {
       </p>
 
       {app.latestAnswer && (
-        <div className="mx-4 mt-2 p-3 bg-indigo-50 rounded-xl border border-indigo-100">
-          <p className="text-xs text-indigo-500 font-medium mb-1">Latest Answer</p>
+        <div className="mx-4 mt-2 p-3 bg-gray-50 rounded-xl border border-gray-200">
+          <p className="text-xs text-gray-500 font-medium mb-1">Latest Answer</p>
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-black text-indigo-700">{app.latestAnswer.answer_letter}</span>
-            <span className="text-xs text-indigo-600 line-clamp-2">{app.latestAnswer.question_preview}</span>
+            <span className="text-2xl font-black text-gray-950">{app.latestAnswer.answer_letter}</span>
+            <span className="text-xs text-gray-600 line-clamp-2">{app.latestAnswer.question_preview}</span>
           </div>
         </div>
       )}
