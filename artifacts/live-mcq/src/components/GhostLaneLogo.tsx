@@ -42,7 +42,7 @@ export function GhostLaneWordmark({ className = "" }: Props) {
           top: "42%",
           left: "-12px",
           right: "-12px",
-          height: "2px",
+          height: "2.5px",
           transform: "translateY(-50%)",
         }}
       />
@@ -71,7 +71,7 @@ export function GhostLaneMark({ className = "" }: Props) {
           top: "42%",
           left: "-8px",
           right: "-8px",
-          height: "2px",
+          height: "2.5px",
           transform: "translateY(-50%)",
         }}
       />
