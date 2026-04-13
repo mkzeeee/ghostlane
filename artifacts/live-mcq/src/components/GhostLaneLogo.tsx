@@ -39,7 +39,7 @@ export function GhostLaneWordmark({ className = "" }: Props) {
         aria-hidden="true"
         className="absolute bg-gray-950 pointer-events-none"
         style={{
-          top: "42%",
+          top: "calc(42% + 2px)",
           left: "-12px",
           right: "-12px",
           height: "2.5px",
@@ -68,7 +68,7 @@ export function GhostLaneMark({ className = "" }: Props) {
         aria-hidden="true"
         className="absolute bg-gray-950 pointer-events-none"
         style={{
-          top: "42%",
+          top: "calc(42% + 2px)",
           left: "-8px",
           right: "-8px",
           height: "2.5px",
