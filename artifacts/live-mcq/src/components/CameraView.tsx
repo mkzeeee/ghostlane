@@ -24,7 +24,7 @@ async function uploadImageFile(
   return (await res.json()).result;
 }
 
-const INTERVAL_OPTIONS = [10, 15, 20, 30, 45, 60, 90, 120];
+const INTERVAL_OPTIONS = [10, 30, 60];
 
 export function CameraView() {
   const app = useApp();
