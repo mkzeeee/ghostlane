@@ -1,5 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from "react";
 import { Play, Square, Video, Loader2, Timer, BookOpen, ImageUp } from "lucide-react";
+import { GhostLaneWordmark } from "./GhostLaneLogo";
 import { useApp } from "../context/AppContext";
 import { StatusBadge } from "./StatusBadge";
 import { enableCamera, startCaptureLoop, stopCaptureLoop } from "../services/cameraController";
@@ -155,7 +156,7 @@ export function CameraView() {
   return (
     <div className="flex flex-col h-full">
       <div className="p-4 pb-2 flex items-center justify-between">
-        <h1 className="text-lg font-bold text-gray-900">Camera</h1>
+        <GhostLaneWordmark />
         <StatusBadge status={app.cameraStatus} />
       </div>
 

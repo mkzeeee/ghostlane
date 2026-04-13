@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GhostLaneWordmark } from "./GhostLaneLogo";
 import { Wifi, WifiOff, RefreshCw, Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import type { AnswerResult, SocketStatus } from "../types";
@@ -123,7 +124,7 @@ export function AnswerView() {
   return (
     <div className="flex flex-col h-full p-4 gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-gray-900">Answer</h1>
+        <GhostLaneWordmark />
         <ConnectionBadge status={socketStatus} />
       </div>
 
