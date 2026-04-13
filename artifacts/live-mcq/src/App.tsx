@@ -84,13 +84,8 @@ function AppInner() {
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 max-w-md mx-auto">
-      <div className="p-4 pb-2 flex items-center justify-between flex-shrink-0">
+      <div className="p-4 pb-2 flex items-center justify-center flex-shrink-0">
         <GhostLaneWordmark />
-        {app.activeTab === "camera" ? (
-          <StatusBadge status={app.cameraStatus} />
-        ) : (
-          <ConnectionBadge status={app.socketStatus} />
-        )}
       </div>
       <main className="flex-1 overflow-y-auto pb-20">
         {app.activeTab === "camera" ? <CameraView /> : <AnswerView />}
