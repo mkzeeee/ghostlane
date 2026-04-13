@@ -19,7 +19,7 @@ export function BottomNav() {
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className={`flex-1 flex flex-col items-center justify-center py-3 gap-1 transition-colors select-none active:bg-gray-100 ${
+              className={`flex-1 flex flex-col items-center justify-center py-5 gap-1.5 transition-colors select-none active:bg-gray-100 ${
                 active
                   ? "text-indigo-600"
                   : "text-gray-400 hover:text-gray-600"
