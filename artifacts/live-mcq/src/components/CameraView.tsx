@@ -33,17 +33,6 @@ export function CameraView() {
   const [zoom, setZoom] = useState(1);
   const [uploadProcessing, setUploadProcessing] = useState(false);
   const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
-  const cameraContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = cameraContainerRef.current;
-    if (!el) return;
-    const prevent = (e: TouchEvent) => {
-      if (e.touches.length < 2) e.preventDefault();
-    };
-    el.addEventListener("touchmove", prevent, { passive: false });
-    return () => el.removeEventListener("touchmove", prevent);
-  }, []);
 
   const handleEnableCamera = useCallback(async () => {
     if (!videoRef.current) return;
@@ -165,9 +154,8 @@ export function CameraView() {
   return (
     <div className="flex flex-col h-full">
       <div
-        ref={cameraContainerRef}
         className="mx-4 rounded-xl overflow-hidden bg-gray-900 relative flex items-center justify-center"
-        style={{ aspectRatio, touchAction: "pinch-zoom" }}
+        style={{ aspectRatio, touchAction: "pan-y" }}
         onTouchStart={(e) => {
           if (e.touches.length === 2) {
             const dx = e.touches[1].clientX - e.touches[0].clientX;
