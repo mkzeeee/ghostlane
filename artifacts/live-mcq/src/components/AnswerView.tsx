@@ -8,19 +8,29 @@ function formatTime(isoString: string): string {
 }
 
 const LETTER_COLORS: Record<string, { bg: string; text: string }> = {
-  A: { bg: "bg-blue-500", text: "text-white" },
+  A: { bg: "bg-red-500",     text: "text-white" },
   B: { bg: "bg-emerald-500", text: "text-white" },
-  C: { bg: "bg-violet-500", text: "text-white" },
-  D: { bg: "bg-amber-500", text: "text-white" },
-  E: { bg: "bg-rose-500", text: "text-white" },
+  C: { bg: "bg-violet-500",  text: "text-white" },
+  D: { bg: "bg-amber-500",   text: "text-white" },
+  E: { bg: "bg-rose-500",    text: "text-white" },
+  F: { bg: "bg-blue-500",    text: "text-white" },
+  G: { bg: "bg-cyan-500",    text: "text-white" },
+  H: { bg: "bg-orange-500",  text: "text-white" },
+  I: { bg: "bg-indigo-500",  text: "text-white" },
+  J: { bg: "bg-teal-500",    text: "text-white" },
 };
 
 const GRADIENT_COLORS: Record<string, string> = {
-  A: "from-blue-500 to-blue-600",
+  A: "from-red-500 to-red-600",
   B: "from-emerald-500 to-emerald-600",
   C: "from-violet-500 to-violet-600",
   D: "from-amber-500 to-amber-600",
   E: "from-rose-500 to-rose-600",
+  F: "from-blue-500 to-blue-600",
+  G: "from-cyan-500 to-cyan-600",
+  H: "from-orange-500 to-orange-600",
+  I: "from-indigo-500 to-indigo-600",
+  J: "from-teal-500 to-teal-600",
 };
 
 function SingleAnswerCard({ answer }: { answer: AnswerResult }) {
