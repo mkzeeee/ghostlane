@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Clock, ChevronDown, ChevronUp } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import type { AnswerResult } from "../types";
@@ -101,13 +101,33 @@ function parseQuestionNumber(raw: string | null, fallback: number): { num: strin
 export function AnswerView() {
   const { latestAnswer, questionCount } = useApp();
   const [questionExpanded, setQuestionExpanded] = useState(false);
+  const [isFlashing, setIsFlashing] = useState(false);
+  const [displayedAnswer, setDisplayedAnswer] = useState<AnswerResult | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const qNum = parseQuestionNumber(latestAnswer?.question_number ?? null, questionCount);
-  const isMultiple = latestAnswer?.question_type === "multiple";
+  useEffect(() => {
+    if (!latestAnswer) return;
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    setIsFlashing(true);
+    flashTimerRef.current = setTimeout(() => {
+      setDisplayedAnswer(latestAnswer);
+      setIsFlashing(false);
+    }, 1500);
+    return () => {
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latestAnswer?.processed_at]);
+
+  const qNum = parseQuestionNumber(displayedAnswer?.question_number ?? null, questionCount);
+  const isMultiple = displayedAnswer?.question_type === "multiple";
 
   return (
     <div className="flex flex-col h-full p-4 gap-4">
-      {!latestAnswer ? (
+      {isFlashing && (
+        <div className="fixed inset-0 z-50 bg-red-500 pointer-events-none" />
+      )}
+      {!displayedAnswer ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center px-6">
           <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center">
             <Clock size={32} className="text-gray-300" />
@@ -132,8 +152,8 @@ export function AnswerView() {
           )}
 
           {isMultiple
-            ? <MultipleAnswerCard answer={latestAnswer} />
-            : <SingleAnswerCard answer={latestAnswer} />
+            ? <MultipleAnswerCard answer={displayedAnswer} />
+            : <SingleAnswerCard answer={displayedAnswer} />
           }
 
           <button
@@ -150,7 +170,7 @@ export function AnswerView() {
               }
             </div>
             <p className={`text-gray-700 text-sm leading-relaxed ${questionExpanded ? "" : "line-clamp-3"}`}>
-              {latestAnswer.question}
+              {displayedAnswer.question}
             </p>
           </button>
 
@@ -159,9 +179,9 @@ export function AnswerView() {
               Choices
             </p>
             <div className="space-y-2">
-              {latestAnswer.choices.map((choice, i) => {
+              {displayedAnswer.choices.map((choice, i) => {
                 const letter = String.fromCharCode(65 + i);
-                const isCorrect = latestAnswer.correct_answer_letters.includes(letter);
+                const isCorrect = displayedAnswer.correct_answer_letters.includes(letter);
                 return (
                   <div
                     key={i}
@@ -187,18 +207,18 @@ export function AnswerView() {
             </div>
           </div>
 
-          {latestAnswer.explanation && (
+          {displayedAnswer.explanation && (
             <div className="bg-amber-50 rounded-2xl border border-amber-100 p-4">
               <p className="text-xs font-semibold text-amber-600 uppercase tracking-wide mb-2">
                 Explanation
               </p>
-              <p className="text-amber-900 text-sm leading-relaxed">{latestAnswer.explanation}</p>
+              <p className="text-amber-900 text-sm leading-relaxed">{displayedAnswer.explanation}</p>
             </div>
           )}
 
           <div className="flex items-center justify-end gap-1 text-xs text-gray-400 pb-2">
             <Clock size={11} />
-            <span>Processed {formatTime(latestAnswer.processed_at)}</span>
+            <span>Processed {formatTime(displayedAnswer.processed_at)}</span>
           </div>
         </div>
       )}
